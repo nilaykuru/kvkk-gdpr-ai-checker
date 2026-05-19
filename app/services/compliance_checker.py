@@ -16,6 +16,8 @@ def run_checks(detected_sections: dict) -> dict:
             checklist = json.load(f)
     except FileNotFoundError:
         raise FileNotFoundError(f"Kontrol listesi dosyası bulunamadı: {json_path}")
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Kontrol listesi dosyası geçersiz JSON: {e}")
 
     kvkk_score = 0.0
     gdpr_score = 0.0
@@ -74,14 +76,14 @@ def run_checks(detected_sections: dict) -> dict:
         gdpr_items.append(scan_item)
 
     # Risk Seviyesi Hesaplama
-    average_score = (kvkk_score + gdpr_score) / 2
+    #average_score = (kvkk_score + gdpr_score) / 2
 
-    # Kritik madde yoksa otomatik Yüksek Risk verilir
+    # Risk Seviyesi Hesaplama — ortalama yerine her iki skor ayrı değerlendiriliyor
     if has_critical_failure:
         risk_level = "Yüksek Risk"
-    elif average_score >= 80:
+    elif kvkk_score >= 80 and gdpr_score >= 80:
         risk_level = "Düşük Risk"
-    elif average_score >= 50:
+    elif kvkk_score >= 50 and gdpr_score >= 50:
         risk_level = "Orta Risk"
     else:
         risk_level = "Yüksek Risk"
