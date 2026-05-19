@@ -13,15 +13,19 @@ def get_connection():
 def save_scan(scan: Scan) -> int:
     """Taramayı kaydeder, oluşan ID'yi döndürür."""
     conn = get_connection()
-    cursor = conn.execute(
-        """INSERT INTO scans (url, kvkk_score, gdpr_score, risk_level, llm_suggestions)
-           VALUES (?, ?, ?, ?, ?)""",
-        (scan.url, scan.kvkk_score, scan.gdpr_score, scan.risk_level, scan.llm_suggestions)
-    )
-    conn.commit()
-    scan_id = cursor.lastrowid
-    conn.close()
-    return scan_id
+    try:
+        cursor = conn.execute(
+            """INSERT INTO scans (url, kvkk_score, gdpr_score, risk_level, llm_suggestions)
+               VALUES (?, ?, ?, ?, ?)""",
+            (scan.url, scan.kvkk_score, scan.gdpr_score, scan.risk_level, scan.llm_suggestions)
+        )
+        conn.commit()
+        return cursor.lastrowid
+    except Exception as e:
+        conn.rollback()
+        raise RuntimeError(f"Tarama kaydedilemedi: {e}")
+    finally:
+        conn.close()  # hata olsa da olmasa da bağlantı kapanır
 
 
 def save_scan_items(scan_id: int, items: list[ScanItem]):
