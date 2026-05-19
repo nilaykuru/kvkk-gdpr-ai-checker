@@ -1,57 +1,150 @@
+import json
+import logging
+import re
+
 import requests
+
 from app.config import Config
 
-def generate_suggestions(detected_sections: dict, relevant_text: str, kvkk_score: float, gdpr_score: float) -> str:
-    """
-    Analiz sonuçlarını Ollama API'sine göndererek Türkçe düzeltme önerileri üretir.
-    """
-    
-    # 1. Prompt'u (Yönergeyi) Dinamik Olarak Oluştur
-    # LLM'in durumu daha iyi anlaması için eksikleri ve skorları belirtiyoruz.
-    eksikler = []
-    if not detected_sections.get("has_privacy_policy"): eksikler.append("Gizlilik politikası")
-    if not detected_sections.get("has_cookie_policy"): eksikler.append("Çerez politikası")
-    if not detected_sections.get("has_kvkk_text"): eksikler.append("KVKK aydınlatma metni")
-    if not detected_sections.get("has_consent_mechanism"): eksikler.append("Açık rıza mekanizması")
-    if not detected_sections.get("has_retention_info"): eksikler.append("Veri saklama süresi bilgisi")
-    if not detected_sections.get("has_user_rights"): eksikler.append("Veri sahibi/Kullanıcı hakları")
-    if not detected_sections.get("has_data_processing_info"): eksikler.append("Veri işleme amaçları")
+logger = logging.getLogger(__name__)
 
-    eksikler_metni = ", ".join(eksikler) if eksikler else "Büyük bir eksik tespit edilmedi."
+# ── Internal LLM call ─────────────────────────────────────────────────────────
 
-    prompt = f"""
-    Sen bir KVKK ve GDPR uyumluluk uzmanısın. Bir web sitesini analiz ettik ve aşağıdaki sonuçları aldık:
-    - KVKK Uyum Skoru: {kvkk_score}/100
-    - GDPR Uyum Skoru: {gdpr_score}/100
-    - Tespit edilen temel eksiklikler: {eksikler_metni}
-    
-    Siteden alınan ilgili metin özetleri şunlardır:
-    {relevant_text[:1000]}...
-    
-    Lütfen bu web sitesinin sahibi için KVKK ve GDPR uyumluluğunu artıracak, uygulanabilir ve madde madde Türkçe düzeltme önerileri yaz. 
-    SADECE TÜRKÇE YANIT VER. Yanıtın doğrudan önerilerle başlasın.
-    """
-
-    # 2. Ollama API'sine İstek At
+def _call_llm(prompt: str, num_predict: int = 200) -> str | None:
     url = f"{Config.OLLAMA_BASE_URL}/api/generate"
     payload = {
         "model": Config.OLLAMA_MODEL,
         "prompt": prompt,
-        "stream": False
+        "stream": False,
+        "options": {"num_predict": num_predict, "temperature": 0.1},
     }
-
-    # 3. Hata Yakalama ve Yanıt Döndürme
     try:
         response = requests.post(url, json=payload, timeout=30)
         response.raise_for_status()
-        
-        # Ollama'dan gelen JSON yanıtını parse et
-        data = response.json()
-        return data.get("response", "Yapay zekâdan anlamlı bir yanıt alınamadı.").strip()
-        
+        return response.json().get("response", "").strip()
     except requests.exceptions.ConnectionError:
-        return "Bağlantı hatası: Ollama servisine ulaşılamıyor. Lütfen arka planda 'ollama serve' komutunun çalıştığından emin olun."
+        logger.warning("Ollama bağlantı hatası.")
+        return None
     except requests.exceptions.Timeout:
-        return "Zaman aşımı hatası: Yapay zekâ modeli yanıt vermek için çok uzun süre bekledi."
+        logger.warning("Ollama zaman aşımı.")
+        return None
     except Exception as e:
-        return f"Öneriler üretilirken beklenmeyen bir hata oluştu: {str(e)}"
+        logger.warning("Ollama hata: %s", e)
+        return None
+
+
+# ── Single-article LLM clarification ─────────────────────────────────────────
+
+def _extract_snippet(policy_text: str, keywords: list[str], window: int = 600) -> str:
+    """Find the most keyword-dense window in policy_text for this article."""
+    text_lower = policy_text.lower()
+    best_idx, best_hits = 0, 0
+    for kw in keywords:
+        idx = text_lower.find(kw.lower())
+        if idx == -1:
+            continue
+        start = max(0, idx - window // 2)
+        snippet = policy_text[start: start + window]
+        hits = sum(1 for k in keywords if k.lower() in snippet.lower())
+        if hits > best_hits:
+            best_hits, best_idx = hits, start
+    return policy_text[best_idx: best_idx + window] if best_hits else policy_text[:window]
+
+
+def clarify_article(madde: dict, policy_text: str) -> dict | None:
+    """
+    Ask the LLM whether a single BELIRSIZ article is TAM, KISMI or EKSIK.
+
+    Returns a dict {durum, kanit, notlar} or None if LLM is unavailable.
+    The prompt is minimal so even a 3B model can follow it reliably.
+    """
+    snippet = _extract_snippet(policy_text, madde.get("anahtar_kelimeler", []))
+
+    prompt = (
+        f"Aşağıdaki gizlilik politikası metnini oku.\n\n"
+        f"METİN:\n{snippet}\n\n"
+        f"SORU: {madde['kontrol_sorusu']}\n\n"
+        f"Bu soru metinde ele alınmış mı?\n"
+        f"- TAM: evet, açıkça ve yeterince\n"
+        f"- KISMI: kısmen, ama eksik\n"
+        f"- EKSIK: hayır, hiç bahsedilmiyor\n\n"
+        f"Sadece JSON yaz, başka hiçbir şey yazma:\n"
+        f'{{ "durum": "TAM veya KISMI veya EKSIK", "kanit": "metinden kısa alıntı", "notlar": "1 cümle" }}'
+    )
+
+    raw = _call_llm(prompt, num_predict=120)
+    if not raw:
+        return None
+
+    # Strip markdown fences
+    raw = re.sub(r"^```(?:json)?\s*", "", raw.strip(), flags=re.IGNORECASE)
+    raw = re.sub(r"\s*```\s*$", "", raw)
+
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, ValueError):
+        m = re.search(r"\{[\s\S]+\}", raw)
+        if not m:
+            return None
+        try:
+            data = json.loads(m.group())
+        except (json.JSONDecodeError, ValueError):
+            return None
+
+    valid = {"TAM", "KISMI", "EKSIK"}
+    durum = str(data.get("durum", "")).upper().strip()
+    if durum not in valid:
+        return None
+
+    guvenskor = {"TAM": 1.0, "KISMI": 0.5, "EKSIK": 0.0}[durum]
+    return {
+        "durum": durum,
+        "kanit": str(data.get("kanit", ""))[:400],
+        "guvenskor": guvenskor,
+        "notlar": str(data.get("notlar", ""))[:300],
+    }
+
+
+# ── Suggestions ───────────────────────────────────────────────────────────────
+
+def _build_suggestions_prompt(compliance: dict, policy_text: str) -> str:
+    all_s = compliance.get("kvkk_sonuclari", []) + compliance.get("gdpr_sonuclari", [])
+    eksik = [s for s in all_s if s["durum"] == "EKSIK"]
+    kismi = [s for s in all_s if s["durum"] == "KISMI"]
+
+    lines = [
+        "Sen bir KVKK ve GDPR uyumluluk uzmanısın.",
+        f"KVKK: {compliance.get('kvkk_score', 0)}/100  |  "
+        f"GDPR: {compliance.get('gdpr_score', 0)}/100  |  "
+        f"Risk: {compliance.get('risk_level', '?')}",
+        "",
+    ]
+    if eksik:
+        lines.append("EKSİK maddeler:")
+        for s in eksik[:8]:
+            lines.append(f"• {s['baslik']}")
+        lines.append("")
+    if kismi:
+        lines.append("KISMİ maddeler:")
+        for s in kismi[:5]:
+            lines.append(f"• {s['baslik']}: {s['notlar'][:80]}")
+        lines.append("")
+
+    lines += [
+        f"Site metni (özet):\n{policy_text[:600]}",
+        "",
+        "EKSİK ve KISMİ maddeler için kısa, uygulanabilir Türkçe öneriler yaz. "
+        "Her madde için 1-2 cümle. SADECE TÜRKÇE.",
+    ]
+    return "\n".join(lines)
+
+
+def generate_suggestions(compliance: dict, policy_text: str) -> str:
+    prompt = _build_suggestions_prompt(compliance, policy_text)
+    raw = _call_llm(prompt, num_predict=400)
+    if raw is None:
+        return (
+            "Bağlantı hatası: Ollama servisine ulaşılamıyor. "
+            "Lütfen 'ollama serve' komutunun çalıştığından emin olun."
+        )
+    return raw or "Yapay zekâdan anlamlı bir yanıt alınamadı."
