@@ -1,0 +1,232 @@
+KVKK_MADDELER = [
+    {
+        "id": "m4",
+        "baslik": "Veri İşleme İlkeleri",
+        "kontrol_sorusu": "Kişisel veriler hukuka uygun, belirli ve meşru amaçlarla, orantılı biçimde işleniyor mu?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "hukuka uygun", "hukuki dayanak", "dürüst", "meşru amaç",
+            "orantılı", "veri işleme ilkeleri", "doğru ve güncel",
+            "amaçla sınırlı", "gerekli olduğu kadar", "ilgili ve sınırlı",
+            "lawful", "fair", "legitimate purpose", "proportionate",
+            "data minimization", "purpose limitation",
+            # Natural-language synonyms used by major privacy policies (e.g. Google)
+            "şeffaflık", "transparency", "transparent", "hesap verebilirlik",
+            "bilgileri nasıl", "verileri nasıl", "nasıl kullandığımız",
+            "how we handle", "how we process", "how we treat",
+            "veri işleme yöntemleri", "bilgi toplama",
+        ],
+        "baglam_kelimeler": [
+            "veri", "kişisel veri", "işleme", "personal data", "processing",
+        ],
+    },
+    {
+        "id": "m5",
+        "baslik": "Veri İşlemenin Hukuki Dayanağı",
+        "kontrol_sorusu": "Kişisel verilerin işlenmesinin hukuki dayanağı (rıza, sözleşme, kanuni yükümlülük vb.) belirtilmiş mi?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "açık rıza", "hukuki yükümlülük", "sözleşme gereği",
+            "meşru menfaat", "kanuni yükümlülük", "veri işleme şartları",
+            "işleme koşulları", "rıza alınması",
+            "legal basis", "consent", "legitimate interest",
+            "contractual necessity", "legal obligation",
+            # Natural-language variants (user-friendly policies avoid legal jargon)
+            "rızanız", "rızanıza", "izniniz", "onayınız",
+            "yasal gereklilik", "yasal zorunluluk", "meşru çıkarlar",
+            "sözleşme kapsamında", "hizmet sözleşmesi",
+            "your consent", "based on consent", "with your permission",
+            "legal requirement", "legitimate interests",
+        ],
+        "baglam_kelimeler": [
+            "işleme", "dayanak", "rıza", "basis", "yasal",
+        ],
+    },
+    {
+        "id": "m6",
+        "baslik": "Özel Nitelikli Kişisel Veriler",
+        "kontrol_sorusu": "Sağlık, dini, biyometrik gibi özel nitelikli kişisel veri işleniyorsa buna ilişkin açıklama var mı?",
+        "zorunlu": False,
+        "anahtar_kelimeler": [
+            "özel nitelikli", "hassas veri", "sağlık verisi", "biyometrik veri",
+            "genetik veri", "dini bilgi", "siyasi görüş", "ırk", "etnik köken",
+            "special category", "sensitive data", "biometric", "health data",
+            "racial", "ethnic origin", "religious belief",
+        ],
+        "baglam_kelimeler": [
+            "veri", "işleme", "special", "sensitive", "hassas",
+        ],
+    },
+    {
+        "id": "m7",
+        "baslik": "Veri Saklama Süresi ve İmha",
+        "kontrol_sorusu": "Kişisel verilerin ne kadar süre saklanacağı ve süre sonunda ne yapılacağı belirtilmiş mi?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "saklama süresi", "muhafaza süresi", "veri saklama",
+            "silinme", "yok edilme", "anonim hale", "imha", "saklanmaktadır",
+            "retention period", "data retention", "deletion", "erasure",
+            "anonymization", "stored for", "retained for",
+        ],
+        "baglam_kelimeler": [
+            "veri", "süre", "data", "period", "saklama",
+        ],
+    },
+    {
+        "id": "m8",
+        "baslik": "Üçüncü Taraflara Veri Aktarımı",
+        "kontrol_sorusu": "Kişisel verilerin üçüncü taraflarla paylaşılıp paylaşılmadığı ve hangi koşullarla paylaşıldığı açıklanmış mı?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "üçüncü taraf", "iş ortakları", "hizmet sağlayıcı",
+            "veri aktarımı", "paylaşım", "tedarikçi", "üçüncü kişi",
+            "alt yüklenici", "iştirak", "bağlı şirket",
+            "third party", "data sharing", "service provider",
+            "partners", "third parties", "vendors", "affiliates",
+        ],
+        "baglam_kelimeler": [
+            "aktarım", "paylaşım", "share", "transfer", "kişisel veri",
+        ],
+    },
+    {
+        "id": "m9",
+        "baslik": "Yurt Dışına Veri Aktarımı",
+        "kontrol_sorusu": "Kişisel verilerin yurt dışına aktarılıp aktarılmadığı ve hangi ülkelere/koşullarla aktarıldığı belirtilmiş mi?",
+        "zorunlu": False,
+        "anahtar_kelimeler": [
+            "yurt dışı", "yurtdışı aktarım", "uluslararası aktarım",
+            "yabancı ülke", "yurt dışına aktarım", "avrupa", "ab ülkeleri",
+            "international transfer", "cross-border", "overseas", "abroad",
+            "eu countries", "gdpr transfer", "standard contractual clauses",
+            # Broader natural-language coverage (Google uses "veri aktarımları dünyanın her yerinde")
+            "yurtdışı", "yurt dışındaki", "farklı ülke", "diğer ülke",
+            "küresel", "global", "worldwide", "dünya genelinde",
+            "outside turkey", "other countries", "different countries",
+            "avrupa ekonomik alanı", "european economic area",
+            "adequate level", "yeterli koruma",
+            "veri aktarımları", "verilerin aktarımı", "dünyanın her yerinde",
+            "sunucularımız", "aktarım çerçeveleri",
+        ],
+        "baglam_kelimeler": [
+            "aktarım", "ülke", "transfer", "country", "yurt dışı",
+        ],
+    },
+    {
+        "id": "m10",
+        "baslik": "Aydınlatma Yükümlülüğü — Veri Sorumlusu",
+        "kontrol_sorusu": "Veri sorumlusunun kimliği ve iletişim bilgileri açıklanmış mı?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "veri sorumlusu", "şirket adı", "ticaret unvanı",
+            "adres", "iletişim bilgileri", "e-posta", "telefon",
+            "data controller", "contact information", "company address",
+            "registered address", "controller contact",
+        ],
+        "baglam_kelimeler": [
+            "sorumlu", "controller", "iletişim", "contact", "şirket",
+        ],
+    },
+    {
+        "id": "m11",
+        "baslik": "İlgili Kişinin Hakları",
+        "kontrol_sorusu": "Kullanıcının verilerine erişim, düzeltme, silme, itiraz gibi hakları belirtilmiş mi?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "haklarınız", "veri sahibi hakları", "erişim hakkı",
+            "düzeltme hakkı", "silme hakkı", "itiraz hakkı",
+            "kısıtlama hakkı", "veri taşıma hakkı", "ilgili kişi hakları",
+            "right to access", "right to erasure", "right to rectification",
+            "data subject rights", "your rights", "right to object",
+            "right to portability", "right to restriction",
+        ],
+        "baglam_kelimeler": [
+            "hak", "right", "veri sahibi", "data subject",
+        ],
+    },
+    {
+        "id": "m12",
+        "baslik": "Veri Güvenliği",
+        "kontrol_sorusu": "Kişisel verilerin güvenliği için alınan teknik ve idari tedbirler açıklanmış mı?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "güvenlik", "güvenlik önlemleri", "teknik tedbirler",
+            "idari tedbirler", "veri güvenliği", "şifreleme",
+            "ssl", "şifreli bağlantı", "yetkisiz erişim",
+            "security measures", "technical measures", "administrative measures",
+            "data security", "encryption", "protect", "safeguards",
+        ],
+        "baglam_kelimeler": [
+            "güvenlik", "security", "veri koruma", "önlem",
+        ],
+    },
+    {
+        "id": "m13",
+        "baslik": "İlgili Kişinin Başvuru Yolu",
+        "kontrol_sorusu": "Veri sahiplerinin haklarını kullanmak için nasıl ve nereye başvurabileceği açıklanmış mı?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "başvuru", "başvurabilirsiniz", "iletişime geçin",
+            "talep", "kvkk başvuru", "başvuru formu", "başvuru yolu",
+            "yazılı başvuru", "başvuru hakkı",
+            "how to contact", "submit a request", "contact us",
+            "rights request", "data request", "how to exercise",
+        ],
+        "baglam_kelimeler": [
+            "başvuru", "request", "contact", "iletişim", "hak",
+        ],
+    },
+    {
+        "id": "m_amac",
+        "baslik": "Veri İşleme Amaçları",
+        "kontrol_sorusu": "Kişisel verilerin hangi amaçlarla toplandığı ve işlendiği açıkça belirtilmiş mi?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "işleme amacı", "toplama amacı", "kullanım amacı",
+            "veri işleme amacı", "veri kategorileri", "hangi veriler",
+            "ne için kullanılır", "toplanan veriler",
+            "purpose of processing", "purposes", "why we collect",
+            "we use your data", "how we use", "data purposes",
+            "collected data", "what data we collect",
+        ],
+        "baglam_kelimeler": [
+            "amaç", "purpose", "kullanım", "use", "topla", "collect",
+        ],
+    },
+    {
+        "id": "m_cerez",
+        "baslik": "Çerez Politikası",
+        "kontrol_sorusu": "Çerez kullanımı, türleri ve kullanım amaçları hakkında bilgi verilmiş mi?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "çerez politikası", "çerez", "zorunlu çerez",
+            "analitik çerez", "pazarlama çerezi", "işlevsel çerez",
+            "çerez tercihleri", "çerez ayarları", "çerez onayı",
+            "cookie policy", "cookie", "necessary cookies",
+            "analytics cookies", "marketing cookies", "functional cookies",
+            "cookie preferences", "cookie settings", "cookie consent",
+            # Natural-language variants used by major providers (e.g. Google)
+            "çerezleri nasıl", "çerezlerden yararlan", "çerez kimliği",
+            "piksel etiket", "tarayıcı web depolama", "benzersiz tanımlayıcı",
+            "çerezleri engelley", "çerezleri red",
+            "how we use cookies", "types of cookies", "cookie usage",
+        ],
+        "baglam_kelimeler": [
+            "çerez", "cookie", "tarayıcı", "browser", "web sitesi",
+        ],
+    },
+    {
+        "id": "m_riza",
+        "baslik": "Açık Rıza Mekanizması",
+        "kontrol_sorusu": "Kullanıcıdan açık ve özgür iradeyle rıza alınmasına yönelik bir mekanizma mevcut mu?",
+        "zorunlu": True,
+        "anahtar_kelimeler": [
+            "açık rıza", "rızanız", "onay", "kabul", "rıza ver",
+            "onaylıyorum", "kabul ediyorum", "rıza formu",
+            "opt-in", "explicit consent", "freely given consent",
+            "withdraw consent", "rıza geri alma", "rızayı geri çek",
+        ],
+        "baglam_kelimeler": [
+            "rıza", "onay", "consent", "agree", "kabul",
+        ],
+    },
+]
