@@ -41,15 +41,17 @@
       {% endif %}
     </div>
 
-    {# Risk seviyesi pili #}
+    {# Risk seviyesi pili —
+       Ekip sözleşmesinde değerler "Düşük Risk", "Orta Risk", "Yüksek Risk"
+       formatında geliyor. Bu yüzden tam eşleşme yerine string içinde arıyoruz. #}
     {% if scan.risk_level %}
-      {% set rl = scan.risk_level|lower %}
-      {% if rl in ['düşük', 'dusuk', 'low'] %}
+      {% set rl = (scan.risk_level or '')|lower %}
+      {% if 'düşük' in rl or 'dusuk' in rl or 'low' in rl %}
         <span class="risk-pill risk-low">Düşük Risk</span>
-      {% elif rl in ['orta', 'medium'] %}
-        <span class="risk-pill risk-medium">Orta Risk</span>
-      {% elif rl in ['yüksek', 'yuksek', 'high'] %}
+      {% elif 'yüksek' in rl or 'yuksek' in rl or 'high' in rl %}
         <span class="risk-pill risk-high">Yüksek Risk</span>
+      {% elif 'orta' in rl or 'medium' in rl %}
+        <span class="risk-pill risk-medium">Orta Risk</span>
       {% else %}
         <span class="risk-pill risk-medium">{{ scan.risk_level }}</span>
       {% endif %}
