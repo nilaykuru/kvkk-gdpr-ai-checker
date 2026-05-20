@@ -152,9 +152,9 @@
           {% for scan in scans %}
             {# Risk normalize — JS'in tek bir değer üzerinden filtre edebilmesi için #}
             {% set rl_raw = (scan.risk_level or '')|lower %}
-            {% if rl_raw in ['düşük', 'dusuk', 'low'] %}{% set rl_norm = 'low' %}
-            {% elif rl_raw in ['orta', 'medium'] %}{% set rl_norm = 'medium' %}
-            {% elif rl_raw in ['yüksek', 'yuksek', 'high'] %}{% set rl_norm = 'high' %}
+            {% if 'düşük' in rl_raw or 'dusuk' in rl_raw or 'low' in rl_raw %}{% set rl_norm = 'low' %}
+            {% elif 'yüksek' in rl_raw or 'yuksek' in rl_raw or 'high' in rl_raw %}{% set rl_norm = 'high' %}
+            {% elif 'orta' in rl_raw or 'medium' in rl_raw %}{% set rl_norm = 'medium' %}
             {% else %}{% set rl_norm = '' %}{% endif %}
 
             {# Tarih için ISO benzeri sıralanabilir string #}
@@ -220,9 +220,9 @@
     <div class="scan-cards show-on-mobile animate-in delay-2" id="scans-cards">
       {% for scan in scans %}
         {% set rl_raw = (scan.risk_level or '')|lower %}
-        {% if rl_raw in ['düşük', 'dusuk', 'low'] %}{% set rl_norm = 'low' %}
-        {% elif rl_raw in ['orta', 'medium'] %}{% set rl_norm = 'medium' %}
-        {% elif rl_raw in ['yüksek', 'yuksek', 'high'] %}{% set rl_norm = 'high' %}
+        {% if 'düşük' in rl_raw or 'dusuk' in rl_raw or 'low' in rl_raw %}{% set rl_norm = 'low' %}
+        {% elif 'yüksek' in rl_raw or 'yuksek' in rl_raw or 'high' in rl_raw %}{% set rl_norm = 'high' %}
+        {% elif 'orta' in rl_raw or 'medium' in rl_raw %}{% set rl_norm = 'medium' %}
         {% else %}{% set rl_norm = '' %}{% endif %}
 
         {% if scan.created_at.strftime is defined %}
